@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ActivityLog {
+  id         Int      @id @default(autoincrement())
+  actor      String?
+  action     String
+  entityType String
+  entityId   Int?
+  status     String?
+  remarks    String?
+  createdAt  DateTime @default(now())
+}
+
+model EditRequest {
+  id                Int      @id @default(autoincrement())
+  workflow          String
+  entryId           Int
+  requestedBy       String?
+  requesterUsername String?
+  creatorName       String?
+  creatorUsername   String?
+  reason            String?
+  requestedChanges  String?
+  adminStatus       String   @default("Pending")
+  creatorStatus     String   @default("Pending")
+  finalStatus       String   @default("Pending")
+  adminRemarks      String?
+  creatorRemarks    String?
+  reviewedBy        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime
+  adminUsername     String?
+}
+
+model ExtractionEntry {
+  id               Int                @id @default(autoincrement())
+  officeName       String
+  systemName       String
+  subSystemName    String?
+  subSubSystemName String?
+  mmdType          String?
+  hddSize          String?
+  osDetails        String?
+  versionDetails   String?
+  methodUsed       String?
+  date             DateTime
+  serialNumber     String?
+  imageHash        String?
+  storagePath      String?
+  assignedTo       String?
+  jobStatus        String             @default("Pending")
+  fileName         String
+  createdAt        DateTime           @default(now())
+  approvedAt       DateTime?
+  approvedBy       String?
+  completedAt      DateTime?
+  createdBy        String?
+  isFileNameLocked Boolean            @default(false)
+  remarks          String?
+  scopingEntryId   Int?
+  updatedAt        DateTime           @default(now())
+  adminRemarks     String?
+  ScopingEntry     ScopingEntry?      @relation(fields: [scopingEntryId], references: [id])
+  RestorationEntry RestorationEntry[]
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  username  String?
+  title     String
+  message   String
+  type      String   @default("info")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model RestorationEntry {
+  id                Int              @id @default(autoincrement())
+  scopingEntryId    Int
+  extractionEntryId Int?
+  officeName        String
+  systemName        String
+  subSystemName     String?
+  subSubSystemName  String?
+  mmdType           String?
+  hddSize           String?
+  fileName          String
+  date              DateTime
+  collectedBy       String?
+  remarks           String?
+  adminRemarks      String?
+  jobStatus         String           @default("Pending")
+  createdBy         String?
+  approvedBy        String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @default(now())
+  completedAt       DateTime?
+  approvedAt        DateTime?
+  ExtractionEntry   ExtractionEntry? @relation(fields: [extractionEntryId], references: [id])
+  ScopingEntry      ScopingEntry     @relation(fields: [scopingEntryId], references: [id])
+}
+
+model ScopingEntry {
+  id               Int                @id @default(autoincrement())
+  officeName       String
+  systemName       String
+  subSystemName    String?
+  subSubSystemName String?
+  mmdType          String?
+  hddSize          String?
+  osDetails        String?
+  versionDetails   String?
+  backupAvailable  String?
+  validationStatus String             @default("Pending")
+  createdBy        String?
+  approvedBy       String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @default(now())
+  adminRemarks     String?
+  ExtractionEntry  ExtractionEntry[]
+  RestorationEntry RestorationEntry[]
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  username  String   @unique
+  password  String
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+}
